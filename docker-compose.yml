@@ -1,10 +1,9 @@
 services:
   prism:
     image: stoplight/prism:5.14.3
-    container_name: pharmaplant-prism
     command: mock -h 0.0.0.0 /tmp/openapi.yaml
     ports:
-      - "4010:4010"
+      - "${PRISM_PORT:-4010}:4010"
     volumes:
       - ./docs/spec/openapi.yaml:/tmp/openapi.yaml:ro
 
@@ -15,7 +14,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD}
     ports:
-      - "5433:5432"
+      - "${POSTGRES_PORT:-5433}:5432"
     volumes:
       - pharmaplant_postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -29,13 +28,16 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     ports:
-      - "8001:8000"
+      - "${BACKEND_PORT:-8001}:8000"
     environment:
-      DATABASE_URL: postgresql+psycopg2://postgres:${POSTGRES_PASSWORD}@postgres:5432/pharmaplant
+      DATABASE_URL: postgresql+psycopg2://postgres@postgres:5432/pharmaplant
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Definir JWT_SECRET_KEY}
       JWT_ALGORITHM: HS256
       JWT_EXPIRE_MINUTES: "60"
-      HCAPTCHA_SECRET: ${HCAPTCHA_SECRET}
+      HCAPTCHA_SECRET: ${HCAPTCHA_SECRET:?Definir HCAPTCHA_SECRET}
+      PHARMAPLANT_SEED_DEMO: ${PHARMAPLANT_SEED_DEMO:-false}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:${FRONTEND_PORT:-5176}}
       DIRECTORIO_FOTOS: /data/incidencias
     volumes:
       - pharmaplant_fotos_data:/data/incidencias
@@ -57,11 +59,11 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     ports:
-      - "5176:5173"
+      - "${FRONTEND_PORT:-5176}:5173"
     environment:
-      VITE_API_URL: http://localhost:8001
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:${BACKEND_PORT:-8001}}
       VITE_PRISM_STATUS: ""
-      VITE_HCAPTCHA_SITEKEY: ${VITE_HCAPTCHA_SITEKEY}
+      VITE_HCAPTCHA_SITEKEY: ${VITE_HCAPTCHA_SITEKEY:?Definir VITE_HCAPTCHA_SITEKEY}
     depends_on:
       backend:
         condition: service_healthy

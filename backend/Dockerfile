@@ -19,5 +19,5 @@ COPY . .
 # Puerto utilizado por FastAPI
 EXPOSE 8000
 
-# Ejecutamos las migraciones, cargamos los usuarios e iniciamos el servidor
+# Ejecutamos las migraciones, la carga demo opcional y luego el servidor
 CMD ["sh", "-c", "uv run --no-sync alembic upgrade head && uv run --no-sync python seed.py && exec uv run --no-sync uvicorn main:app --host 0.0.0.0 --port 8000"]

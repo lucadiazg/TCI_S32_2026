@@ -1,4 +1,6 @@
 
+import os
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -20,16 +22,19 @@ app = FastAPI(
     version="0.1.0",
 )
 
-# Permitir solicitudes desde el frontend React
+origenes_frontend = [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://localhost:5175",
+    "http://localhost:5176",
+    "http://localhost:5177",
+]
+if origen_frontend := os.getenv("FRONTEND_ORIGIN"):
+    origenes_frontend.append(origen_frontend)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://localhost:5174",
-        "http://localhost:5175",
-        "http://localhost:5176",
-        "http://localhost:5177",
-    ],
+    allow_origins=origenes_frontend,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

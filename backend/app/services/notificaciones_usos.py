@@ -9,6 +9,7 @@ from app.models.mantenimiento import (
 
 from app.models.usuario import Usuario, RolUsuario
 from app.services.notificaciones import obtener_notificador
+from app.services.persistencia_notificaciones import persistir_notificaciones
 
 
 # RN-09: Cambio de parte correctivo.
@@ -48,6 +49,7 @@ def notificar_cambio_parte(
 
     notificador = obtener_notificador()
     notificaciones = []
+    notificaciones_panel = []
 
     referencia = f"USO-{uso_id}"
 
@@ -76,6 +78,15 @@ def notificar_cambio_parte(
         )
 
         notificaciones.append(notificacion)
+
+        # Preparar la notificación para el panel del usuario.
+        notificaciones_panel.append({
+            **notificacion,
+            "usuario_id": usuario.id
+        })
+
+    # Guardar las notificaciones en PostgreSQL.
+    persistir_notificaciones(session, notificaciones_panel)
 
     return notificaciones
 
@@ -112,6 +123,7 @@ def notificar_cambio_parte_preventivo(
 
     notificador = obtener_notificador()
     notificaciones = []
+    notificaciones_panel = []
 
     referencia = f"USO-{uso_id}"
 
@@ -136,5 +148,14 @@ def notificar_cambio_parte_preventivo(
         )
 
         notificaciones.append(notificacion)
+
+        # Preparar la notificación para el panel del usuario.
+        notificaciones_panel.append({
+            **notificacion,
+            "usuario_id": usuario.id
+        })
+
+    # Guardar las notificaciones en PostgreSQL.
+    persistir_notificaciones(session, notificaciones_panel)
 
     return notificaciones

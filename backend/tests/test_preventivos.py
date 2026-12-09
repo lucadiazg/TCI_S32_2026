@@ -13,9 +13,12 @@ from app.jwt_utils import crear_token
 from app.models.mantenimiento import Maquina, MaquinaRepuesto, MantenimientoPreventivo, UsoRepuesto
 from app.models.stock import MovimientoStock, Repuesto, Reserva
 from app.models.usuario import RolUsuario, Usuario
+from app.models.notificacion import Notificacion
 from app.repositories import preventivos as repo
 from app.services import alertas_stock
 from main import app
+
+RUTA = "/api/mantenimientos-preventivos"
 
 RUTA = "/api/mantenimientos-preventivos"
 
@@ -47,6 +50,7 @@ def escenario(session):
             db.execute(delete(MaquinaRepuesto).where(MaquinaRepuesto.codigo_maquina == codigo))
             db.execute(delete(Repuesto).where(Repuesto.codigo == codigo))
             db.execute(delete(Maquina).where(Maquina.codigo == codigo))
+            db.execute(delete(Notificacion).where(Notificacion.usuario_id.in_(ids)))
             db.execute(delete(Usuario).where(Usuario.id.in_(ids)))
             db.commit()
 

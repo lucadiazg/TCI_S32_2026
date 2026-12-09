@@ -15,6 +15,7 @@ from app.controllers.compras import router as compras_router
 from app.controllers.reservas import router as reservas_router
 from app.controllers.gerencia import router as gerencia_router
 from app.controllers.preventivos import router as preventivos_router
+from app.controllers.notificaciones import router as notificaciones_router
 from app.services.preventivos import ConflictoPreventivo, PreventivoNoEncontrado
 
 app = FastAPI(
@@ -51,6 +52,7 @@ app.include_router(compras_router)
 app.include_router(reservas_router)
 app.include_router(gerencia_router)
 app.include_router(preventivos_router)
+app.include_router(notificaciones_router)
 
 
 @app.exception_handler(PreventivoNoEncontrado)

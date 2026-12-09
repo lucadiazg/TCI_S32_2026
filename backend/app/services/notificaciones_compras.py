@@ -2,6 +2,7 @@ from sqlmodel import Session, select
 
 from app.models.usuario import Usuario, RolUsuario
 from app.models.compras import PedidoCompra
+from app.services.persistencia_notificaciones import persistir_notificaciones
 
 
 def preparar_notificaciones_compra(
@@ -26,6 +27,7 @@ def preparar_notificaciones_compra(
     ).all()
 
     notificaciones = []
+    notificaciones_panel = []
 
     for usuario in destinatarios:
         notificaciones.append({
@@ -38,5 +40,17 @@ def preparar_notificaciones_compra(
             ),
             "estado": "simulada"
         })
+
+        # Preparar la notificación para el panel del usuario.
+        notificaciones_panel.append({
+            "usuario_id": usuario.id,
+            "tipo": f"compra_{pedido.urgencia.lower()}",
+            "asunto": notificaciones[-1]["asunto"],
+            "mensaje": notificaciones[-1]["mensaje"],
+            "referencia": pedido.codigo
+        })
+
+    # Guardar las notificaciones en PostgreSQL.
+    persistir_notificaciones(session, notificaciones_panel)
 
     return notificaciones

@@ -5,6 +5,7 @@ from sqlmodel import Session, select
 
 from app.models.stock import Repuesto
 from app.models.usuario import Usuario, RolUsuario
+from app.services.persistencia_notificaciones import persistir_notificaciones
 
 
 logger = logging.getLogger(__name__)
@@ -47,6 +48,7 @@ def notificar_alerta_umbral(
     ).all()
 
     alertas = []
+    notificaciones_panel = []
 
     for usuario in destinatarios:
         alerta = {
@@ -67,6 +69,14 @@ def notificar_alerta_umbral(
 
         alertas.append(alerta)
 
+        # Preparar la alerta para el panel del usuario.
+        notificaciones_panel.append({
+            **alerta,
+            "usuario_id": usuario.id,
+            "asunto": "Alerta de stock mínimo",
+            "referencia": codigo
+        })
+
         logger.warning(
             "ALERTA STOCK | Repuesto=%s | Disponible=%s | "
             "Umbral=%s | Destinatario=%s",
@@ -75,5 +85,8 @@ def notificar_alerta_umbral(
             umbral_minimo,
             usuario.email,
         )
+
+    # Guardar las alertas en PostgreSQL.
+    persistir_notificaciones(session, notificaciones_panel)
 
     return alertas

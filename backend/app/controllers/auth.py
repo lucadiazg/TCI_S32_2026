@@ -1,7 +1,7 @@
 import os
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
 from sqlmodel import Session, select
 
 from app.auth_dependencies import obtener_usuario_actual
@@ -9,11 +9,13 @@ from app.database import engine
 from app.jwt_utils import crear_token
 from app.models.usuario import Usuario
 from app.security import verify_password
+from app.validacion import RutaSinEntradaSensible
 
 
 router = APIRouter(
     prefix="/api/auth",
-    tags=["Autenticación"]
+    tags=["Autenticación"],
+    route_class=RutaSinEntradaSensible,
 )
 
 
@@ -24,7 +26,7 @@ class LoginRequest(BaseModel):
         max_length=5,
         pattern=r"^[0-9]{5}$"
     )
-    password: str
+    password: SecretStr
     captcha_token: str = Field(min_length=1)
 
 def verificar_captcha(token: str) -> bool:
@@ -76,7 +78,7 @@ def login(datos: LoginRequest):
             usuario is None
             or not usuario.activo
             or not verify_password(
-                datos.password,
+                datos.password.get_secret_value(),
                 usuario.password_hash
             )
         ):
@@ -86,7 +88,7 @@ def login(datos: LoginRequest):
             )
 
         # Generar JWT asociado al ID del usuario
-        token = crear_token(usuario.id)
+        token = crear_token(usuario.id, usuario.version_sesion)
 
         return {
             "access_token": token,

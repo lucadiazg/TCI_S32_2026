@@ -59,6 +59,12 @@ const opcionesNuevas = [
     roles: ['gerencia'],
   },
   {
+    titulo: 'Gestión de usuarios',
+    descripcion: 'Administrar cuentas y permisos del personal',
+    ruta: '/gerencia/usuarios',
+    roles: ['gerencia'],
+  },
+  {
     titulo: 'Notificaciones',
     descripcion: 'Consultar novedades y alertas',
     ruta: '/notificaciones',
@@ -80,7 +86,9 @@ export default function MenuPrincipal({ rol }: Props) {
       </p>
 
       <div className="flex flex-col gap-4">
-        {[...opciones, ...opcionesNuevas].map((opcion) => {
+        {[...opciones, ...opcionesNuevas].filter((opcion) =>
+          opcion.ruta !== '/gerencia/usuarios' || rol === 'gerencia'
+        ).map((opcion) => {
           const permitido = opcion.roles.includes(rol)
 
           return (

@@ -12,27 +12,27 @@ from app.models.usuario import RolUsuario
 seguridad = HTTPBearer()
 
 
+def error_sesion_invalida() -> HTTPException:
+    return HTTPException(
+        status_code=401,
+        detail="Sesión inválida, vencida o revocada",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
 def obtener_usuario_actual(
     credenciales: HTTPAuthorizationCredentials = Depends(seguridad),
 ) -> Usuario:
-    usuario_id = verificar_token(credenciales.credentials)
-
-    if usuario_id is None:
-        raise HTTPException(
-            status_code=401,
-            detail="Token inválido o vencido",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+    sesion = verificar_token(credenciales.credentials)
+    if sesion is None:
+        raise error_sesion_invalida()
+    usuario_id, version_sesion = sesion
 
     with Session(engine) as session:
         usuario = session.get(Usuario, usuario_id)
 
-        if usuario is None or not usuario.activo:
-            raise HTTPException(
-                status_code=401,
-                detail="Usuario inexistente o inactivo",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
+        if usuario is None or not usuario.activo or usuario.version_sesion != version_sesion:
+            raise error_sesion_invalida()
 
         return usuario
 

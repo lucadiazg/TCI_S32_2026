@@ -7,7 +7,9 @@ import {
   registrarRecepcion,
 } from '../services/pedidosApi'
 import type { PedidoCompra } from '../types/pedidos'
-import SelectorCatalogo from '../components/SelectorCatalogo'
+import FichaRepuesto from '../components/FichaRepuesto'
+import LectorRepuestos from '../components/LectorRepuestos'
+import { useIdentificarRepuesto } from '../services/useIdentificarRepuesto'
 
 function mensajeDeError(error: unknown): string {
   if (error instanceof HttpError) {
@@ -27,6 +29,7 @@ function mensajeDeError(error: unknown): string {
 }
 
 export default function CargarStockRecibido() {
+  const { codigo, repuesto, consultando, errorConsulta, cambiarCodigo, identificar } = useIdentificarRepuesto()
   const [pedido, setPedido] = useState<PedidoCompra | null>(null)
   const [pedidoId, setPedidoId] = useState('')
   const [codigoRepuesto, setCodigoRepuesto] = useState('')
@@ -44,6 +47,7 @@ export default function CargarStockRecibido() {
 
   async function cambiarPedido(nuevoPedidoId: string) {
     setPedidoId(nuevoPedidoId)
+    cambiarCodigo('')
     setPedido(null)
     setCodigoRepuesto('')
     setErrorPedido('')
@@ -93,7 +97,7 @@ export default function CargarStockRecibido() {
       return
     }
 
-    if (!codigoRepuesto) {
+    if (!repuestoSeleccionado) {
       setErrorRepuesto('Seleccioná un repuesto.')
       return
     }
@@ -116,7 +120,7 @@ export default function CargarStockRecibido() {
 await registrarRecepcion(
   pedido.id,
   {
-    codigoRepuesto,
+    codigoRepuesto: repuestoSeleccionado.codigoRepuesto,
     cantidadRecibida: cantidad,
     ubicacion: {
       codigo: ubicacion.trim(),
@@ -126,6 +130,7 @@ await registrarRecepcion(
 
 const pedidoActualizado = await obtenerPedido(pedido.id)
 setPedido(pedidoActualizado)
+if (repuesto) void identificar(repuesto.codigo)
 
 setExito(
   `Recepción registrada correctamente. Se recibieron ${cantidad} unidades.`,
@@ -158,7 +163,7 @@ setExito(
   }
 
   const repuestoSeleccionado = pedido?.items.find(
-    (item) => item.codigoRepuesto === codigoRepuesto,
+    (item) => item.codigoRepuesto === (repuesto?.codigo ?? codigoRepuesto),
   )
 
   const cantidadPendiente = repuestoSeleccionado
@@ -219,6 +224,7 @@ setExito(
                 className="min-h-12 w-full rounded-lg border border-outline bg-surface-container-low px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 value={pedidoId}
                 onChange={(evento) => {
+                  cambiarCodigo('')
                   setPedidoId(evento.target.value)
                   setPedido(null)
                   setCodigoRepuesto('')
@@ -262,26 +268,38 @@ setExito(
               <h2 className="mb-5 text-lg font-bold text-on-surface">
                 IDENTIFICACIÓN DEL REPUESTO
               </h2>
-              <p className="mb-2 block text-base font-semibold">
-                Repuesto
-              </p>
-
-              <SelectorCatalogo
-                opciones={pedido?.items.map((item) => ({
-                  codigo: item.codigoRepuesto,
-                  nombre: item.nombre,
-                })) ?? []}
-                seleccionados={codigoRepuesto ? [codigoRepuesto] : []}
-                onChange={(codigos) => {
-                  setCodigoRepuesto(codigos[0] ?? '')
+              <LectorRepuestos
+                key={pedido?.id ?? "sin-pedido"}
+                codigo={codigo}
+                deshabilitado={!pedido || cargando || guardando}
+                consultando={consultando}
+                catalogo={pedido ? {
+                  opciones: pedido.items.map((item) => ({ codigo: item.codigoRepuesto, nombre: item.nombre })),
+                  codigo: repuestoSeleccionado?.codigoRepuesto ?? '',
+                  seleccionar: (seleccionado) => {
+                    cambiarCodigo('')
+                    setCodigoRepuesto(seleccionado)
+                    setErrorRepuesto('')
+                    setErrorCantidad('')
+                    setCantidadRecibida('')
+                  },
+                  placeholder: "Seleccionar un repuesto del pedido",
+                } : undefined}
+                onCambiar={(texto) => {
+                  cambiarCodigo(texto)
+                  setCodigoRepuesto('')
+                  setCantidadRecibida('')
                   setErrorRepuesto('')
                   setErrorCantidad('')
-                  setCantidadRecibida('')
+                  setExito('')
                 }}
-                disabled={!pedido || cargando || guardando}
-                placeholder="Seleccionar un repuesto"
+                onIdentificar={(texto) => void identificar(texto)}
               />
-
+              {errorConsulta && <p role="alert" className="mt-3 font-medium text-red-700">{errorConsulta}</p>}
+              {repuesto && <FichaRepuesto key={repuesto.codigo} repuesto={repuesto} />}
+              {repuesto && !repuestoSeleccionado && (
+                <p role="status" className="mt-3 font-medium text-red-700">El repuesto no pertenece a este pedido.</p>
+              )}
               {errorRepuesto && (
                 <p role="alert" className="mt-2 text-sm font-semibold text-red-700">
                   {errorRepuesto}

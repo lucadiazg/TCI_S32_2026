@@ -1,4 +1,11 @@
-export type { Repuesto } from './pedidos'
+import type { Repuesto as RepuestoStock } from './pedidos'
+
+export interface Repuesto extends Omit<RepuestoStock, 'ubicacion' | 'lote'> {
+  descripcion: string | null
+  lote: string | null
+  ubicacion: { codigo: string; descripcion: string | null } | null
+  maquinasCompatibles: { codigo: string; nombre: string; tag: string }[]
+}
 
 export interface Reparacion {
   id: number

@@ -62,6 +62,72 @@ def ficha(codigo):
     }
 
 
+def test_ld06_etiqueta_y_detalle_de_repuesto_son_consultas_autenticadas(laboratorio):
+    cliente, prefijo, roles = laboratorio
+    codigo = f"{prefijo}-REP"
+    ubicacion = f"{prefijo}-A1"
+    with Session(engine) as db:
+        db.add(Ubicacion(codigo=ubicacion, descripcion="Estante de ensayo"))
+        db.flush()
+        db.add(Repuesto(
+            codigo=codigo, nombre="Sello sanitario", descripcion="Sello para dosificación",
+            ubicacion_codigo=ubicacion, stock_fisico=10, stock_reservado=2, umbral_minimo=3,
+        ))
+        db.commit()
+
+    encargado = roles[RolUsuario.ENCARGADO]
+    tecnico = roles[RolUsuario.MANTENIMIENTO]
+    maquinas = [f"{prefijo}-A", f"{prefijo}-B"]
+    for maquina in maquinas:
+        alta = cliente.post("/api/maquinas", headers=encargado, json={
+            **ficha(maquina), "repuestos_existentes": [codigo],
+        })
+        assert alta.status_code == 201
+
+    ruta = f"/repuestos/{codigo}"
+    assert cliente.get(ruta).status_code == 401
+    assert cliente.get(f"{ruta}/qr").status_code == 401
+    assert cliente.get(f"{ruta}-AUSENTE", headers=tecnico).status_code == 404
+    detalle = cliente.get(ruta, headers=tecnico)
+    assert detalle.status_code == 200
+    assert detalle.json() == {
+        "codigo": codigo,
+        "nombre": "Sello sanitario",
+        "descripcion": "Sello para dosificación",
+        "lote": None,
+        "stockFisico": 10,
+        "stockReservado": 2,
+        "stockDisponible": 8,
+        "umbralMinimo": 3,
+        "ubicacion": {"codigo": ubicacion, "descripcion": "Estante de ensayo"},
+        "maquinasCompatibles": [
+            {"codigo": maquina, "nombre": "Envasadora de ensayo", "tag": "EJ-01"}
+            for maquina in maquinas
+        ],
+    }
+    assert cliente.get(ruta, headers=roles[RolUsuario.ENCARGADO]).status_code == 200
+
+    for parametros, contenido in (
+        ({}, codigo),
+        ({"base_url": "http://localhost:5176"}, f"http://localhost:5176/repuestos/{codigo}"),
+    ):
+        etiqueta = cliente.get(f"{ruta}/qr", headers=tecnico, params=parametros)
+        assert etiqueta.status_code == 200
+        assert etiqueta.headers["content-type"] == "image/png"
+        esperado = qrcode.make(contenido, error_correction=qrcode.constants.ERROR_CORRECT_M).get_image()
+        generado = Image.open(BytesIO(etiqueta.content))
+        assert ImageChops.difference(generado.convert("RGB"), esperado.convert("RGB")).getbbox() is None
+
+    escribir = cliente.post("/reparaciones/1/usos", headers=roles[RolUsuario.OPERARIO], json={
+        "codigoRepuesto": codigo, "cantidad": 1,
+    })
+    assert escribir.status_code == 403
+    with Session(engine) as db:
+        repuesto = db.get(Repuesto, codigo)
+        assert (repuesto.stock_fisico, repuesto.stock_reservado) == (10, 2)
+        assert db.exec(select(MovimientoStock).where(MovimientoStock.codigo_repuesto == codigo)).all() == []
+
+
 def test_rn07_alta_duplicado_y_consulta(laboratorio):
     cliente, codigo, roles = laboratorio
     encargado = roles[RolUsuario.ENCARGADO]

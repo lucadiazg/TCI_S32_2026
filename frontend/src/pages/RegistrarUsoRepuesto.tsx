@@ -1,21 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 
 import {
   HttpError,
   listarReparaciones,
   obtenerReparacion,
-  obtenerRepuesto,
   registrarUsoRepuesto,
   listarRepuestosMaquina,
   type OpcionCatalogo,
 } from '../services/repuestosApi'
 
-import SelectorCatalogo from '../components/SelectorCatalogo'
+import FichaRepuesto from '../components/FichaRepuesto'
+import LectorRepuestos from '../components/LectorRepuestos'
+import { useIdentificarRepuesto } from '../services/useIdentificarRepuesto'
 
 import type {
   Reparacion,
-  Repuesto,
   UsoRepuestoResponse,
 } from '../types/repuestos'
 
@@ -48,25 +48,21 @@ export default function RegistrarUsoRepuesto() {
   const [reparacionId, setReparacionId] = useState('')
   const [reparacion, setReparacion] = useState<Reparacion | null>(null)
 
-  const [codigoRepuesto, setCodigoRepuesto] = useState('')
-  const [repuesto, setRepuesto] = useState<Repuesto | null>(null)
+  const { codigo, repuesto, setRepuesto, consultando, errorConsulta, cambiarCodigo, identificar } =
+    useIdentificarRepuesto()
   const [repuestosCompatibles, setRepuestosCompatibles] = useState<OpcionCatalogo[]>([])
 
   const [cantidad, setCantidad] = useState('')
 
   const [cargando, setCargando] = useState(false)
-  const [consultandoRepuesto, setConsultandoRepuesto] = useState(false)
   const [guardando, setGuardando] = useState(false)
 
   const [error, setError] = useState('')
   const [resultado, setResultado] =
     useState<UsoRepuestoResponse | null>(null)
 
-  const consultaRepuestoId = useRef(0)
-  const repuestoValidado =
-    repuesto !== null &&
-    !consultandoRepuesto &&
-    repuesto.codigo === codigoRepuesto.trim()
+  const repuestoValidado = reparacion !== null && repuesto !== null &&
+    repuesto.maquinasCompatibles.some((maquina) => maquina.codigo === reparacion.codigoMaquina)
 
   const cantidadNumerica = Number(cantidad)
 
@@ -76,7 +72,7 @@ export default function RegistrarUsoRepuesto() {
     cantidadNumerica > 0
 
   const superaStock =
-    repuesto !== null &&
+    repuestoValidado && repuesto !== null &&
     cantidadValida &&
     cantidadNumerica > repuesto.stockDisponible
 
@@ -99,16 +95,10 @@ export default function RegistrarUsoRepuesto() {
   }, [])
 
   async function cambiarReparacion(valor: string) {
-    consultaRepuestoId.current += 1
-    setConsultandoRepuesto(false)
     setReparacionId(valor)
     setReparacion(null)
-    setRepuesto(null)
     setRepuestosCompatibles([])
-    setCodigoRepuesto('')
-    setCantidad('')
-    setResultado(null)
-    setError('')
+    actualizarIdentificacion('')
 
     if (!valor) return
 
@@ -125,41 +115,12 @@ export default function RegistrarUsoRepuesto() {
     }
   }
 
-  async function consultarRepuesto() {
-    const codigo = codigoRepuesto.trim()
-
-    if (!codigo) {
-      setError('Ingresá el código del repuesto.')
-      return
-    }
-
-    if (!repuestosCompatibles.some((item) => item.codigo === codigo)) {
-      setRepuesto(null)
-      setError('El repuesto no pertenece a la máquina seleccionada.')
-      return
-    }
-    const consultaActual = ++consultaRepuestoId.current
-
-    try {
-      setConsultandoRepuesto(true)
-      setError('')
-      setRepuesto(null)
-      setResultado(null)
-
-      const datos = await obtenerRepuesto(codigo)
-
-      if (consultaActual !== consultaRepuestoId.current) return
-
-      setRepuesto(datos)
-    } catch (errorDesconocido) {
-      if (consultaActual === consultaRepuestoId.current) {
-        setError(mensajeDeError(errorDesconocido))
-      }
-    } finally {
-      if (consultaActual === consultaRepuestoId.current) {
-        setConsultandoRepuesto(false)
-      }
-    }
+  function actualizarIdentificacion(texto: string, consultar = false) {
+    setCantidad('')
+    setResultado(null)
+    setError('')
+    if (consultar) void identificar(texto)
+    else cambiarCodigo(texto)
   }
 
   async function enviarFormulario(
@@ -209,6 +170,7 @@ export default function RegistrarUsoRepuesto() {
           ? {
             ...actual,
             stockFisico: datos.stockFisico,
+            stockReservado: datos.stockFisico - datos.stockDisponible,
             stockDisponible: datos.stockDisponible,
           }
           : actual,
@@ -240,7 +202,7 @@ export default function RegistrarUsoRepuesto() {
         </header>
 
         {error && (
-          <div className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-700">
+          <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-700">
             {error}
           </div>
         )}
@@ -323,108 +285,29 @@ export default function RegistrarUsoRepuesto() {
               IDENTIFICACIÓN DEL REPUESTO
             </h2>
 
-            <label
-              htmlFor="repuesto"
-              className="mb-2 block font-semibold"
-            >
-              Código QR, código de barras o código manual
-            </label>
-
-            <SelectorCatalogo
-              opciones={repuestosCompatibles}
-              seleccionados={codigoRepuesto ? [codigoRepuesto] : []}
-              onChange={(codigos) => {
-                consultaRepuestoId.current += 1
-                setConsultandoRepuesto(false)
-                setCodigoRepuesto(codigos[0] ?? '')
-                setRepuesto(null)
-                setResultado(null)
-                setCantidad('')
-                setError('')
-              }}
-              disabled={!reparacion || guardando || cargando}
-              placeholder="Seleccionar repuesto"
+            <LectorRepuestos
+              key={reparacionId}
+              codigo={codigo}
+              deshabilitado={guardando}
+              consultando={consultando}
+              catalogo={reparacion && repuestosCompatibles.length > 0 ? {
+                opciones: repuestosCompatibles,
+                codigo,
+                seleccionar: actualizarIdentificacion,
+                placeholder: "Seleccionar repuesto compatible",
+              } : undefined}
+              onCambiar={actualizarIdentificacion}
+              onIdentificar={(texto) => actualizarIdentificacion(texto, true)}
             />
-
-            {reparacion && repuestosCompatibles.length === 0 && (
-              <p className="mt-2 text-sm text-slate-500">
-                Esta máquina no tiene repuestos asociados.
+            {errorConsulta && <p role="alert" className="mt-3 font-medium text-red-700">{errorConsulta}</p>}
+            {repuesto && <FichaRepuesto key={repuesto.codigo} repuesto={repuesto} />}
+            {repuesto && reparacion && !repuestoValidado && (
+              <p role="status" className="mt-3 font-medium text-red-700">
+                El repuesto no es compatible con la máquina de esta reparación.
               </p>
             )}
-
-            <button
-              type="button"
-              onClick={consultarRepuesto}
-              disabled={
-                !reparacion ||
-                !codigoRepuesto ||
-                consultandoRepuesto ||
-                guardando
-              }
-              className="mt-3 min-h-12 w-full rounded-lg bg-primary px-5 py-3 text-base font-bold text-white hover:bg-[#004B76] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-slate-400"
-            >
-              {consultandoRepuesto
-                ? 'Consultando repuesto...'
-                : 'Validar repuesto'}
-            </button>
-
-            {repuesto && (
-              <div className="mt-5 rounded-xl bg-blue-50 p-5">
-                <p className="text-sm font-bold text-sky-700">
-                  ✓ REPUESTO IDENTIFICADO
-                </p>
-
-                <h3 className="mt-2 text-xl font-bold">
-                  {repuesto.nombre}
-                </h3>
-
-                <p className="mt-1 font-mono text-sm text-slate-600">
-                  {repuesto.codigo}
-                </p>
-
-
-                <div className="mt-4 grid gap-3 sm:grid-cols-[1.4fr_1fr_1fr]">
-                  <div className="rounded-xl border border-[#B8D7EB] bg-white p-4">
-                    <p className="text-sm font-bold text-[#004B76]">
-                      STOCK DISPONIBLE
-                    </p>
-
-                    <p className="mt-2 text-3xl font-extrabold tabular-nums text-on-surface">
-                      {repuesto.stockDisponible}
-                      <span className="ml-2 text-sm font-medium text-on-surface-variant">
-                        unidades
-                      </span>
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-[#D5E2EF] bg-white p-4">
-                    <p className="text-sm font-bold text-on-surface-variant">
-                      UMBRAL MÍNIMO
-                    </p>
-
-                    <p className="mt-2 text-2xl font-bold tabular-nums text-on-surface">
-                      {repuesto.umbralMinimo}
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-[#D5E2EF] bg-white p-4">
-                    <p className="text-sm font-bold text-on-surface-variant">
-                      UBICACIÓN
-                    </p>
-
-                    <p className="mt-2 break-words text-lg font-bold text-on-surface">
-                      {repuesto.ubicacion?.codigo ?? 'Sin ubicación'}
-                    </p>
-                  </div>
-                </div>
-
-
-                {repuesto.ubicacion?.descripcion && (
-                  <p className="mt-3 text-sm text-slate-600">
-                    {repuesto.ubicacion.descripcion}
-                  </p>
-                )}
-              </div>
+            {repuesto && !reparacion && (
+              <p role="status" className="mt-3 text-sm">Seleccioná una reparación para registrar el uso.</p>
             )}
           </section>
 

@@ -28,3 +28,12 @@ def listar_repuestos_asociados(session: Session, maquina: str):
         .where(MaquinaRepuesto.codigo_maquina == maquina)
         .order_by(Repuesto.codigo)
     ).all()
+
+
+def listar_maquinas_compatibles(session: Session, codigo_repuesto: str):
+    return session.exec(
+        select(Maquina.codigo, Maquina.nombre, Maquina.tag)
+        .join(MaquinaRepuesto, MaquinaRepuesto.codigo_maquina == Maquina.codigo)
+        .where(MaquinaRepuesto.codigo_repuesto == codigo_repuesto)
+        .order_by(Maquina.codigo)
+    ).all()

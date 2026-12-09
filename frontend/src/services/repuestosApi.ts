@@ -23,13 +23,13 @@ export class HttpError extends Error {
   }
 }
 
-async function apiRequest<T>(
+async function solicitar(
   path: string,
   options: RequestInit = {},
-): Promise<T> {
+): Promise<Response> {
   const headers = new Headers(options.headers)
 
-  headers.set('Accept', 'application/json')
+  if (!headers.has('Accept')) headers.set('Accept', 'application/json')
 
   if (options.body) {
     headers.set('Content-Type', 'application/json')
@@ -53,8 +53,6 @@ async function apiRequest<T>(
     headers,
   })
 
-  const data = await response.json().catch(() => null)
-
   if (!response.ok) {
     if (response.status === 401) {
       throw new HttpError(
@@ -70,7 +68,7 @@ async function apiRequest<T>(
       )
     }
 
-    const errorData = data as ErrorResponse | null
+    const errorData = (await response.json().catch(() => null)) as ErrorResponse | null
 
     throw new HttpError(
       response.status,
@@ -79,7 +77,11 @@ async function apiRequest<T>(
     )
   }
 
-  return data as T
+  return response
+}
+
+async function apiRequest<T>(path: string, options?: RequestInit): Promise<T> {
+  return (await solicitar(path, options)).json()
 }
 
 
@@ -102,10 +104,19 @@ export function obtenerReparacion(
 // Consultar un repuesto por código.
 export function obtenerRepuesto(
   codigo: string,
+  signal?: AbortSignal,
 ): Promise<Repuesto> {
   return apiRequest<Repuesto>(
     `/repuestos/${encodeURIComponent(codigo)}`,
+    { signal },
   )
+}
+
+export async function obtenerQrRepuesto(codigo: string): Promise<Blob> {
+  const respuesta = await solicitar(`/repuestos/${encodeURIComponent(codigo)}/qr`, {
+    headers: { Accept: 'image/png' },
+  })
+  return respuesta.blob()
 }
 
 

@@ -58,6 +58,12 @@ const opcionesNuevas = [
     ruta: '/gerencia',
     roles: ['gerencia'],
   },
+  {
+    titulo: 'Notificaciones',
+    descripcion: 'Consultar novedades y alertas',
+    ruta: '/notificaciones',
+    roles: ['operario', 'mantenimiento', 'encargado', 'gerencia'],
+  },
 ]
 
 export default function MenuPrincipal({ rol }: Props) {

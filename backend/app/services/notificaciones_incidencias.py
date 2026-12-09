@@ -6,6 +6,7 @@ from sqlmodel import Session, select
 from app.models.mantenimiento import Incidencia, InformeResolucion
 from app.models.usuario import Usuario, RolUsuario
 from app.services.notificaciones import obtener_notificador
+from app.services.persistencia_notificaciones import persistir_notificaciones
 
 
 logger = logging.getLogger(__name__)
@@ -28,6 +29,7 @@ def notificar_incidencia_reportada(
 
     notificador = obtener_notificador()
     notificaciones = []
+    notificaciones_panel = []
 
     referencia = incidencia.codigo or f"INC-{incidencia.id}"
 
@@ -49,6 +51,15 @@ def notificar_incidencia_reportada(
         )
 
         notificaciones.append(notificacion)
+
+        # Preparar la notificación para el panel del usuario.
+        notificaciones_panel.append({
+            **notificacion,
+            "usuario_id": usuario.id
+        })
+
+    # Guardar las notificaciones en PostgreSQL.
+    persistir_notificaciones(session, notificaciones_panel)
 
     return notificaciones
 
@@ -76,6 +87,7 @@ def notificar_informe_resolucion(
 
     notificador = obtener_notificador()
     notificaciones = []
+    notificaciones_panel = []
 
     referencia = incidencia.codigo or f"INC-{incidencia.id}"
 
@@ -98,5 +110,14 @@ def notificar_informe_resolucion(
         )
 
         notificaciones.append(notificacion)
+
+        # Preparar la notificación para el panel del usuario.
+        notificaciones_panel.append({
+            **notificacion,
+            "usuario_id": usuario.id
+        })
+
+    # Guardar las notificaciones en PostgreSQL.
+    persistir_notificaciones(session, notificaciones_panel)
 
     return notificaciones

@@ -47,6 +47,11 @@ const opciones = [
     ruta: '/gerencia',
     roles: ['gerencia'],
   },
+  {
+    titulo: 'Notificaciones',
+    ruta: '/notificaciones',
+    roles: ['operario', 'mantenimiento', 'encargado', 'gerencia'],
+  },
 ]
 
 export default function NavegacionPantallas({ rol }: Props) {

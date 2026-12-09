@@ -16,6 +16,7 @@ from app.jwt_utils import crear_token
 from app.models.mantenimiento import Incidencia, IncidenciaRepuesto, Maquina, MaquinaRepuesto, MantenimientoPreventivo
 from app.models.stock import MovimientoStock, Repuesto, Reserva, Ubicacion
 from app.models.usuario import RolUsuario, Usuario
+from app.models.notificacion import Notificacion
 from main import app
 
 
@@ -49,6 +50,7 @@ def laboratorio(session):
             db.execute(delete(Maquina).where(Maquina.codigo.in_(maquinas)))
             db.execute(delete(Repuesto).where(Repuesto.codigo.startswith(prefijo)))
             db.execute(delete(Ubicacion).where(Ubicacion.codigo.startswith(prefijo)))
+            db.execute(delete(Notificacion).where(Notificacion.usuario_id.in_(ids)))
             db.execute(delete(Usuario).where(Usuario.id.in_(ids)))
             db.commit()
 

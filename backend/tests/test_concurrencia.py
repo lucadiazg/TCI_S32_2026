@@ -14,9 +14,9 @@ from fastapi import HTTPException
 from app.models.mantenimiento import Incidencia, Maquina, MaquinaRepuesto, MantenimientoPreventivo, Reparacion, UsoRepuesto
 from app.models.stock import Repuesto, MovimientoStock, Reserva
 from app.models.usuario import Usuario, RolUsuario
+from app.models.notificacion import Notificacion
 from app.services.usos import ConflictoUso, registrar_uso
 from app.controllers.reservas import CrearReservaRequest, crear_reserva
-
 
 # Configura una conexión independiente para las pruebas de concurrencia.
 @pytest.fixture
@@ -366,5 +366,12 @@ def test_consumo_y_reserva_simultaneos(motor_concurrencia):
         # Limpiar los datos aunque falle la prueba.
         with Session(motor_concurrencia) as session:
             limpiar_datos_concurrencia(session)
+            session.execute(
+                delete(Notificacion).where(
+                    Notificacion.usuario_id.in_(
+                        select(Usuario.id).where(Usuario.email == email_usuario)
+                    )
+                )
+            )
             session.execute(delete(Usuario).where(Usuario.email == email_usuario))
             session.commit()

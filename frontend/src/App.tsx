@@ -23,6 +23,7 @@ import MantenimientosPreventivos from './pages/MantenimientosPreventivos'
 import GestionarMaquinas from './pages/GestionarMaquinas'
 import Maquinaria, { FichaMaquina } from './pages/Maquinaria'
 import Gerencia from './pages/Gerencia'
+import Notificaciones from './pages/Notificaciones'
 import NavegacionPantallas from './components/NavegacionPantallas'
 
 import {
@@ -415,6 +416,27 @@ function AppRoutes() {
                 onLogout={manejarLogout}
               >
                 <Gerencia />
+              </Panel>
+            )}
+          </RutaProtegida>
+        }
+      />
+
+      {/* NOTIFICACIONES - TODOS LOS ROLES */}
+      <Route
+        path="/notificaciones"
+        element={
+          <RutaProtegida
+            usuario={usuario}
+            rol={['operario', 'mantenimiento', 'encargado', 'gerencia']}
+          >
+            {usuario && (
+              <Panel
+                usuario={usuario}
+                titulo="Notificaciones"
+                onLogout={manejarLogout}
+              >
+                <Notificaciones />
               </Panel>
             )}
           </RutaProtegida>

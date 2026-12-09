@@ -3,6 +3,7 @@ from sqlmodel import Session, select
 
 from app.models.usuario import Usuario, RolUsuario
 from app.models.stock import Reserva
+from app.services.persistencia_notificaciones import persistir_notificaciones
 
 
 def preparar_notificaciones_liberacion(
@@ -28,6 +29,7 @@ def preparar_notificaciones_liberacion(
     ).all()
 
     notificaciones = []
+    notificaciones_panel = []
 
     for usuario in destinatarios:
         notificaciones.append({
@@ -47,5 +49,16 @@ def preparar_notificaciones_liberacion(
             ),
             "estado": "simulada",
         })
+
+        # Preparar la notificación para el panel del usuario.
+        notificaciones_panel.append({
+            **notificaciones[-1],
+            "usuario_id": usuario.id,
+            "tipo": "reserva_liberada",
+            "referencia": f"RES-{reserva.id}"
+        })
+
+    # Guardar las notificaciones en PostgreSQL.
+    persistir_notificaciones(session, notificaciones_panel)
 
     return notificaciones

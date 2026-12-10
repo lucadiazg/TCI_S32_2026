@@ -48,6 +48,11 @@ const opciones = [
     roles: ['gerencia'],
   },
   {
+    titulo: 'Gestión de usuarios',
+    ruta: '/gerencia/usuarios',
+    roles: ['gerencia'],
+  },
+  {
     titulo: 'Notificaciones',
     ruta: '/notificaciones',
     roles: ['operario', 'mantenimiento', 'encargado', 'gerencia'],
@@ -74,7 +79,8 @@ export default function NavegacionPantallas({ rol }: Props) {
       return opcion
     })
     .filter(
-      (opcion) => opcion.ruta !== location.pathname
+      (opcion) => opcion.ruta !== location.pathname &&
+        (opcion.ruta !== '/gerencia/usuarios' || rol === 'gerencia')
     )
 
   return (
@@ -97,7 +103,7 @@ export default function NavegacionPantallas({ rol }: Props) {
               type="button"
               disabled={!permitido}
               onClick={() => navigate(opcion.ruta)}
-              className={`min-h-14 rounded-lg border px-3 py-3 font-medium ${
+              className={`min-h-14 break-words rounded-lg border px-1 py-3 text-sm font-medium sm:px-3 sm:text-base ${
                 permitido
                   ? 'border-primary bg-primary text-white hover:opacity-90'
                   : 'cursor-not-allowed border-slate-200 bg-slate-200 text-slate-500'

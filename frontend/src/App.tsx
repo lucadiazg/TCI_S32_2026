@@ -23,6 +23,7 @@ import MantenimientosPreventivos from './pages/MantenimientosPreventivos'
 import GestionarMaquinas from './pages/GestionarMaquinas'
 import Maquinaria, { FichaMaquina } from './pages/Maquinaria'
 import Gerencia from './pages/Gerencia'
+import GestionUsuarios from './pages/GestionUsuarios'
 import Notificaciones from './pages/Notificaciones'
 import NavegacionPantallas from './components/NavegacionPantallas'
 
@@ -416,6 +417,23 @@ function AppRoutes() {
                 onLogout={manejarLogout}
               >
                 <Gerencia />
+              </Panel>
+            )}
+          </RutaProtegida>
+        }
+      />
+
+      <Route
+        path="/gerencia/usuarios"
+        element={
+          <RutaProtegida usuario={usuario} rol="gerencia">
+            {usuario && (
+              <Panel usuario={usuario} titulo="Panel de Gerencia" onLogout={manejarLogout}>
+                <GestionUsuarios
+                  usuarioActual={usuario}
+                  onActualizarPerfil={setUsuario}
+                  onSesionInvalida={manejarLogout}
+                />
               </Panel>
             )}
           </RutaProtegida>

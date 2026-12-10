@@ -59,6 +59,11 @@ class Usuario(SQLModel, table=True):
         default=True
     )
 
+    version_sesion: int = Field(
+        default=0,
+        sa_column_kwargs={"server_default": text("0")},
+    )
+
     # Fecha de creación del usuario
     fecha_creacion: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc)

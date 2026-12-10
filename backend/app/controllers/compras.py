@@ -1,4 +1,3 @@
-
 from typing import Literal
 from uuid import uuid4
 import logging
@@ -14,6 +13,7 @@ from app.models.usuario import Usuario
 from app.auth_dependencies import requiere_roles
 from app.services.notificaciones_compras import (
     preparar_notificaciones_compra,
+    notificar_solicitud_compra,
 )
 
 
@@ -149,6 +149,13 @@ def registrar_solicitud_compra(
             status_code=500,
             detail="No se pudo registrar la solicitud de compra",
         )
+
+    # RN-09: notificar únicamente después de confirmar la solicitud.
+    try:
+        notificar_solicitud_compra(session, solicitud)
+    except Exception:
+        session.rollback()
+        logger.exception("Error al notificar la solicitud de compra %s", solicitud.id)
 
     return {
         "id": solicitud.id,

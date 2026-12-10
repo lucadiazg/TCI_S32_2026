@@ -1,12 +1,16 @@
+
 import logging
 
 from sqlmodel import Session, select
 
 from app.models.usuario import Usuario, RolUsuario
-from app.models.compras import PedidoCompra
+from app.models.compras import PedidoCompra, SolicitudCompra
+from app.services.notificaciones import obtener_notificador
 from app.services.persistencia_notificaciones import persistir_notificaciones
 
+
 logger = logging.getLogger(__name__)
+
 
 def preparar_notificaciones_compra(
     session: Session,
@@ -60,6 +64,63 @@ def preparar_notificaciones_compra(
             "asunto": notificaciones[-1]["asunto"],
             "mensaje": notificaciones[-1]["mensaje"],
             "referencia": pedido.codigo
+        })
+
+    # Guardar las notificaciones en PostgreSQL.
+    persistir_notificaciones(session, notificaciones_panel)
+
+    return notificaciones
+
+
+def notificar_solicitud_compra(
+    session: Session,
+    solicitud: SolicitudCompra
+) -> list[dict]:
+    """
+    Emite el evento RN-09 de una solicitud de compra
+    confirmada y registra las notificaciones en el panel.
+    """
+
+    destinatarios = session.exec(
+        select(Usuario).where(
+            Usuario.activo == True,
+            Usuario.rol.in_([
+                RolUsuario.ENCARGADO,
+                RolUsuario.GERENCIA
+            ])
+        )
+    ).all()
+
+    notificador = obtener_notificador()
+    notificaciones = []
+    notificaciones_panel = []
+
+    referencia = f"SOL-{solicitud.id}"
+
+    mensaje = (
+        f"Se registró la solicitud de compra {referencia}. "
+        f"Repuesto: {solicitud.codigo_repuesto}. "
+        f"Cantidad: {solicitud.cantidad_solicitada}. "
+        f"Motivo: {solicitud.motivo}. "
+        f"Usuario solicitante: {solicitud.usuario_solicitante_id}."
+    )
+
+    for usuario in destinatarios:
+
+        notificacion = notificador.enviar(
+            tipo="solicitud_compra_creada",
+            destinatario=usuario.email,
+            asunto="Nueva solicitud de compra",
+            mensaje=mensaje,
+            referencia=referencia
+        )
+
+        notificaciones.append(notificacion)
+
+        # Preparar la notificación para el panel del usuario.
+        notificaciones_panel.append({
+            **notificacion,
+            "usuario_id": usuario.id
         })
 
     # Guardar las notificaciones en PostgreSQL.

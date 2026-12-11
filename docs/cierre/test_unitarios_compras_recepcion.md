@@ -3,7 +3,7 @@
 Verificar el funcionamiento de las reglas de negocio relacionadas con las recepciones de repuestos, las notificaciones de compras y las solicitudes de compra por previsión.
 
 ## Implementación
-Los tests se encuentran en `backend/tests/test_compras_recepcion.py` y fueron implementados utilizando pytest.
+Los tests se encuentran en `backend/tests/unit/test_compras_recepcion.py` y fueron implementados utilizando pytest.
 Se utiliza la estructura AAA (Arrange, Act, Assert):
 - Arrange: preparación de los datos y dependencias simuladas.
 - Act: ejecución de la función que se desea probar.
@@ -28,7 +28,7 @@ Los tests se ejecutan de forma aislada, sin necesidad de utilizar PostgreSQL, Do
 ## Ejecución
 Desde la carpeta backend, ejecutar:
 ```bash
-uv run python -m pytest tests/test_compras_recepcion.py -v
+uv run python -m pytest tests/unit/test_compras_recepcion.py -v
 ```
 No es necesario iniciar Docker ni PostgreSQL.
 

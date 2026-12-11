@@ -71,4 +71,6 @@ Se usó Docker Compose con un proyecto y volúmenes separados, PostgreSQL 16.15 
 
 La contraseña inicial o restablecida se entrega por el canal interno del equipo. La administración usa las cuentas de Gerencia ya provisionadas. El listado devuelve todos los resultados del filtro y mantiene el legajo fijo después del alta.
 
-El PR de identificación de repuestos tiene cambios en otros archivos y parte del mismo `main`. La comparación de rutas modificadas no mostró solapamientos. La CI del PR de administración queda pendiente de publicación.
+## Cierre del 11/12/2026
+
+**Verificado como ampliación.** El commit [`5958989`](https://github.com/lucadiazg/TCI_S32_2026/commit/595898974860b6045503843d432328b35a467b2d) se integró por el [PR #78](https://github.com/lucadiazg/TCI_S32_2026/pull/78) y el [merge `aa5dee9`](https://github.com/lucadiazg/TCI_S32_2026/commit/aa5dee9dbe26a90092c974c86d35baaa89f28c48). El SHA funcional `f2628d9af70ef31f52a8bde8cdf4d089d4589d75` tiene un único head `48a7c2e19f63` y los ocho casos de gestión aprobaron dentro de la suite de 118. Las capturas y los 81 casos informados arriba conservan su contexto del 09/12. [CI del SHA funcional](https://github.com/lucadiazg/TCI_S32_2026/actions/runs/48681341643) · [Suite final](capturas/Test_suite_completa_final.png)

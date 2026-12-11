@@ -2,6 +2,7 @@
 
 - **Autor** · Luca Díaz Guevara
 - **Legajo** · 33716
+- **Integración** · commit [`353acf7`](https://github.com/lucadiazg/TCI_S32_2026/commit/353acf7) en el [PR #80](https://github.com/lucadiazg/TCI_S32_2026/pull/80), [merge `ffbbde9`](https://github.com/lucadiazg/TCI_S32_2026/commit/ffbbde9bab1dae1a4ffee49768b924975f443bcd).
 
 ## Objetivo
 
@@ -104,9 +105,10 @@ La advertencia provino de la deprecación de `httpx` con `starlette.testclient` 
 
 ## Evidencias
 
-- ![Resultados de los diez tests unitarios](capturas/Test_unitarios_consumo_reservas.png)
-- ![Resultados de la suite completa del backend](capturas/Test_suite_completa_consumo_reservas.png)
+- [Terminal de los diez tests de Luca, ejecución original](capturas/Test_unitarios_consumo_reservas.png).
+- [Suite histórica del commit `353acf7`, 102 aprobados](capturas/Test_suite_completa_consumo_reservas.png).
+- **11/12/2026, SHA funcional `f2628d9af70ef31f52a8bde8cdf4d089d4589d75`.** El módulo aislado dio **10 aprobados en 0,25 s**. [Captura conjunta de los 30 unitarios](capturas/Test_unitarios_30_final.png) · [Suite completa del código integrado](capturas/Test_suite_completa_final.png) · [CI del SHA funcional](https://github.com/lucadiazg/TCI_S32_2026/actions/runs/48681341643).
 
 ## Conclusión
 
-Se conservaron las secciones, la tabla de casos, la estructura AAA y las capturas de terminal del PR de Constanza. El módulo se ubicó en `backend/tests/unit/` según la estructura solicitada y se agregó una segunda captura para la suite completa. El archivo `backend/tests/unit/test_incidencias_trazabilidad.py` de Zoe no estaba disponible en las referencias locales ni en las ramas remotas encontradas. Los casos usan servicios y modelos existentes.
+Los casos usan servicios y modelos existentes. Los tres módulos individuales están integrados en `backend/tests/unit/`. [Ficha de Constanza](test_unitarios_compras_recepcion.md) · [Ficha de Zoe](LD-05.md#pruebas-unitarias)

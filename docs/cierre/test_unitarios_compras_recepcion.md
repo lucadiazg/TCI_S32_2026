@@ -1,4 +1,7 @@
 # Tests unitarios de compras y recepciones
+
+- **Autora** · Constanza Nosetti · Legajo 33136.
+- **Integración** · commit [`df3faf7`](https://github.com/lucadiazg/TCI_S32_2026/commit/df3faf76e19e7de17e34411129ab6b74f472888b) en el [PR #79](https://github.com/lucadiazg/TCI_S32_2026/pull/79), [merge `4ca389f`](https://github.com/lucadiazg/TCI_S32_2026/commit/4ca389f461b0cd9415258695753532fdc001ccec). El [PR #82](https://github.com/lucadiazg/TCI_S32_2026/pull/82), commit [`40852c3`](https://github.com/lucadiazg/TCI_S32_2026/commit/40852c3422f94512cd74aeb147dc09afe18bf3f2), movió el módulo a `tests/unit/` y actualizó la captura.
 ## Objetivo
 Verificar el funcionamiento de las reglas de negocio relacionadas con las recepciones de repuestos, las notificaciones de compras y las solicitudes de compra por previsión.
 
@@ -26,15 +29,20 @@ Los tests se ejecutan de forma aislada, sin necesidad de utilizar PostgreSQL, Do
 | 10 | Compra por previsión con stock suficiente | Se permite generar la solicitud de compra del Encargado. |
 
 ## Ejecución
-Desde la carpeta backend, ejecutar:
-```bash
-uv run python -m pytest tests/unit/test_compras_recepcion.py -v
+Desde `backend`, con las dependencias instaladas por `uv sync --frozen`, ejecutar en PowerShell:
+
+```powershell
+$env:PYTHON_DOTENV_DISABLED = '1'
+$env:DATABASE_URL = 'postgresql+psycopg2://unused:unused@127.0.0.1:1/pharmaplant_test'
+$env:JWT_SECRET_KEY = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+uv run --no-sync python -m pytest -p no:cacheprovider -v tests/unit/test_compras_recepcion.py
 ```
-No es necesario iniciar Docker ni PostgreSQL.
+
+El DSN inactivo y la clave de prueba permiten importar los controladores. Las dependencias de datos y notificación se simulan dentro del módulo.
 
 ## Resultados
 Se ejecutaron los diez tests individualmente y posteriormente en conjunto.
-Resultado de la ejecución conjunta:
+Resultado textual del ensayo histórico de este módulo:
 ```text
 10 passed in 1.88s
 ```
@@ -44,7 +52,8 @@ Resultado de la ejecución conjunta:
 - Porcentaje de aprobación: 100 %.
 
 ## Evidencias
-- ![Resultados de los test unitarios](capturas/Test_unitarios_compras_recepcion.png)
+- [Captura histórica del PR #82, 10 aprobados en 1,51 s](capturas/Test_unitarios_compras_recepcion.png).
+- **11/12/2026, SHA funcional `f2628d9af70ef31f52a8bde8cdf4d089d4589d75`.** El módulo aislado dio **10 aprobados en 0,42 s**. [Captura conjunta de los 30 unitarios](capturas/Test_unitarios_30_final.png) · [CI del SHA funcional](https://github.com/lucadiazg/TCI_S32_2026/actions/runs/48681341643).
 
 ## Conclusión
 Los diez tests unitarios verifican los comportamientos esperados de las funciones evaluadas, incluyendo casos válidos y casos de borde.

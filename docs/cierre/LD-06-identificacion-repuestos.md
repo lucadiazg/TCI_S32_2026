@@ -57,4 +57,16 @@ Para repetir el caso de API, creá `pharmaplant_test` dentro de un PostgreSQL de
 
 Quedan cubiertas la lectura de QR, Code 128, el ingreso manual y la identificación fotográfica **mediante una etiqueta visible y legible**. Una etiqueta Code 128 inclinada o desenfocada puede requerir otra toma. Para cámara en vivo hace falta un contexto seguro y permiso del navegador. La verificación de móvil se hizo por emulación y la de video, con cámara virtual.
 
-El reconocimiento por apariencia física de piezas sin etiqueta sigue pendiente. La aceptación de la lectura de etiquetas como alcance suficiente para el criterio de fotografía requiere confirmación escrita de la cátedra.
+El reconocimiento visual de piezas sin etiqueta queda fuera de la implementación actual. Sigue sin constar una autorización escrita de recorte o de aceptación de la lectura de etiquetas para el criterio completo de fotografía.
+
+## Cierre del 11/12/2026
+
+**Implementado, falta evidencia.** El [PR #77](https://github.com/lucadiazg/TCI_S32_2026/pull/77) integró el commit [`66f7812`](https://github.com/lucadiazg/TCI_S32_2026/commit/66f78125979d604f00ceaabe22c137addc7d7b73) mediante el [merge `37f2986`](https://github.com/lucadiazg/TCI_S32_2026/commit/37f2986a96aec80c8ec66608ee244ed2b0ba4bd1). La auditoría de `f2628d9af70ef31f52a8bde8cdf4d089d4589d75` verificó QR y Code 128 con cámara virtual en Chromium. Esa evidencia corresponde al lector en navegador con un flujo de video de ensayo.
+
+Para el cierre documental se repitió la **carga de imágenes** en una nueva demo PostgreSQL con el mismo SHA. El QR PNG descargado de FastAPI, una etiqueta Code 128 en PNG y el JPEG con QR visible dieron `200` en `GET /repuestos/DEMO-SEL-01`. La ficha mostró nombre, código, las dos máquinas compatibles, stock y la ubicación `EVID-A01` registrada en esa demo. Se comprobó que **Tomar foto** abre el selector con `capture="environment"` y se seleccionó el JPEG de ensayo en el selector. La toma con una cámara física queda pendiente. [Ficha después de cargar el JPEG](capturas/LD-06-ficha-etiqueta-final.png) · [Terminal de los tres formatos y selector](capturas/LD-06-terminal-etiquetas-final.png) · [CI del SHA funcional](https://github.com/lucadiazg/TCI_S32_2026/actions/runs/48681341643)
+
+## Prueba física antes de la defensa
+
+1. Abrí la demo desde el dispositivo de la defensa en `localhost` o HTTPS. Entrá como Mantenimiento y abrí **Registrar uso de repuesto**.
+2. Mostrá una etiqueta impresa o en otra pantalla. Con **Escanear etiqueta**, leé el QR y luego el Code 128 de `DEMO-SEL-01`. En ambos casos verificá que la ficha muestre el mismo sello y el stock y ubicación actuales.
+3. Con **Tomar foto**, fotografiá una etiqueta visible con la cámara del dispositivo. Repetí con **Cargar imagen** usando la foto guardada. Guardá una captura de la ficha y registrá dispositivo, navegador y resultado de cada opción.

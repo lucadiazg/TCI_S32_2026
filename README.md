@@ -2,6 +2,8 @@
 
 > **Trabajo de Campo Integrador · Desarrollo de Software 2026 · Comisión S32 · UTN FR La Plata**
 
+📘 **[Manual de usuario de PharmaPlant CORE](docs/manual_usuario.md)** · Instalación de la demo, guías por rol y recorridos paso a paso con capturas de la aplicación.
+
 Este repo es la **base de operaciones** de tu TCI. Acá la cátedra va a publicar el **dominio**, la **spec** y las **actividades**. Tu equipo **no trabaja acá**: hace un **fork** de este repo y labura en el suyo, recibiendo las actualizaciones de acá al toque.
 
 ---
